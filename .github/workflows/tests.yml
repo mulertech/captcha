@@ -2,6 +2,8 @@ name: Tests
 
 on:
   push:
+    branches:
+      - main
   pull_request:
     branches:
       - main
@@ -16,14 +18,15 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          coverage: none
           extensions: gd
+          ini-values: error_reporting=E_ALL
+          coverage: none
 
       - name: Install dependencies
         uses: ramsey/composer-install@v4
@@ -35,7 +38,7 @@ jobs:
         with:
           timeout_minutes: 5
           max_attempts: 3
-          command: vendor/bin/phpunit --no-coverage
+          command: vendor/bin/phpunit
 
   windows_tests:
     name: PHP ${{ matrix.php }} - Windows
@@ -48,24 +51,31 @@ jobs:
 
     steps:
       - name: Set git to use LF
-        run: git config --global core.autocrlf false
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
 
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
+        env:
+          # The Windows runner can hold a PHP older than the latest patch, which
+          # roave/security-advisories refuses as soon as that patch fixes a vulnerability.
+          update: true
         with:
           php-version: ${{ matrix.php }}
-          coverage: none
           extensions: gd
+          coverage: none
 
       - name: Install dependencies
         uses: ramsey/composer-install@v4
         with:
           composer-options: --prefer-stable --ignore-platform-req=ext-posix
 
-      - name: Check PHP version
+      - name: Check PHPUnit version
+        shell: bash
         run: vendor/bin/phpunit --version
 
       - name: Run tests
@@ -73,7 +83,7 @@ jobs:
         with:
           timeout_minutes: 5
           max_attempts: 3
-          command: vendor/bin/phpunit --no-coverage
+          command: vendor/bin/phpunit
 
   update_badge:
     name: Update coverage badge
@@ -85,14 +95,15 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          coverage: xdebug
           extensions: gd
+          ini-values: error_reporting=E_ALL
+          coverage: xdebug
 
       - name: Install dependencies
         uses: ramsey/composer-install@v4
@@ -100,7 +111,7 @@ jobs:
           composer-options: --prefer-stable
 
       - name: Run tests with coverage
-        run: vendor/bin/phpunit
+        run: vendor/bin/phpunit --coverage-clover clover.xml
 
       - name: Generate coverage badge
         uses: timkrase/phpunit-coverage-badge@v1.2.1
