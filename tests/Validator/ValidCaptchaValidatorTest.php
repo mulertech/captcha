@@ -84,7 +84,7 @@ final class ValidCaptchaValidatorTest extends ConstraintValidatorTestCase
         $this->session->set(CaptchaGenerator::SESSION_PREFIX . $token, [
             'question' => '3 + 4',
             'answer' => 7,
-            'created_at' => time() - 700,
+            'created_at' => time() - 7300,
         ]);
 
         $this->validator->validate(['token' => $token, 'answer' => '7'], $constraint);

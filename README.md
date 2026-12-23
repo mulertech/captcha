@@ -112,7 +112,8 @@ The nonce is added to the `<script>` tag rendered by the form theme:
 
 ## Security considerations
 
-- **Token TTL**: captcha tokens expire after 10 minutes.
+- **Token TTL**: a captcha token serves once and expires after 2 hours. It lives in the session, so a
+  shorter session lifetime (`gc_maxlifetime`, 24 minutes by default in PHP) can end it earlier.
 - **Session limit**: a maximum of 5 active tokens per session prevents session flooding.
 - **Answer space**: math operations produce answers in the range 1–30. Apply **rate limiting** at
   the application level (e.g., Symfony's RateLimiter) to prevent brute-force attempts.

@@ -10,7 +10,7 @@ final class CaptchaGenerator
 {
     public const string SESSION_PREFIX = 'captcha_';
     private const int MAX_ACTIVE_TOKENS = 5;
-    private const int TOKEN_TTL_SECONDS = 600;
+    private const int TOKEN_TTL_SECONDS = 7200;
 
     public function generate(SessionInterface $session): CaptchaData
     {

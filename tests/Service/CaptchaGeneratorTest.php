@@ -131,7 +131,7 @@ final class CaptchaGeneratorTest extends TestCase
         $this->session->set(CaptchaGenerator::SESSION_PREFIX.$token, [
             'question' => '1 + 1',
             'answer' => 2,
-            'created_at' => time() - 700,
+            'created_at' => time() - 7300,
         ]);
 
         self::assertFalse($this->generator->hasToken($this->session, $token));
@@ -144,7 +144,7 @@ final class CaptchaGeneratorTest extends TestCase
         $this->session->set(CaptchaGenerator::SESSION_PREFIX.$token, [
             'question' => '1 + 1',
             'answer' => 2,
-            'created_at' => time() - 700,
+            'created_at' => time() - 7300,
         ]);
 
         self::assertNull($this->generator->getQuestion($this->session, $token));
@@ -157,7 +157,7 @@ final class CaptchaGeneratorTest extends TestCase
         $this->session->set(CaptchaGenerator::SESSION_PREFIX.$token, [
             'question' => '1 + 1',
             'answer' => 2,
-            'created_at' => time() - 700,
+            'created_at' => time() - 7300,
         ]);
 
         self::assertFalse($this->generator->validate($this->session, $token, 2));
@@ -220,17 +220,31 @@ final class CaptchaGeneratorTest extends TestCase
         $this->session->set(CaptchaGenerator::SESSION_PREFIX.'old1', [
             'question' => '1 + 1',
             'answer' => 2,
-            'created_at' => time() - 700,
+            'created_at' => time() - 7300,
         ]);
         $this->session->set(CaptchaGenerator::SESSION_PREFIX.'old2', [
             'question' => '2 + 2',
             'answer' => 4,
-            'created_at' => time() - 700,
+            'created_at' => time() - 7300,
         ]);
 
         $this->generator->generate($this->session);
 
         self::assertFalse($this->session->has(CaptchaGenerator::SESSION_PREFIX.'old1'));
         self::assertFalse($this->session->has(CaptchaGenerator::SESSION_PREFIX.'old2'));
+    }
+
+    public function testACaptchaServesForTwoHours(): void
+    {
+        $session = new Session(new MockArraySessionStorage());
+        $generator = new CaptchaGenerator();
+        $session->set(CaptchaGenerator::SESSION_PREFIX.'long_form', [
+            'question' => '3 + 4',
+            'answer' => 7,
+            'created_at' => time() - 7100,
+        ]);
+
+        self::assertSame('3 + 4', $generator->getQuestion($session, 'long_form'));
+        self::assertTrue($generator->validate($session, 'long_form', 7));
     }
 }
