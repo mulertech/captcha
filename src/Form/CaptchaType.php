@@ -47,7 +47,7 @@ final class CaptchaType extends AbstractType
 
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
-        $token = $form->get('token')->getData() ?? '';
+        $token = $this->issuedToken($form);
 
         $view->vars['captcha_image_url'] = $this->urlGenerator->generate(
             'mulertech_captcha_image',
@@ -65,6 +65,16 @@ final class CaptchaType extends AbstractType
         }
 
         $view->vars['csp_nonce'] = $nonce;
+    }
+
+    /**
+     * A submission spends its captcha, so a form shown again carries the one issued with it, and an
+     * empty answer: the submitted answer belongs to an image that is gone.
+     */
+    public function finishView(FormView $view, FormInterface $form, array $options): void
+    {
+        $view['token']->vars['value'] = $this->issuedToken($form);
+        $view['answer']->vars['value'] = '';
     }
 
     public function configureOptions(OptionsResolver $resolver): void
@@ -85,5 +95,12 @@ final class CaptchaType extends AbstractType
     public function getBlockPrefix(): string
     {
         return 'mulertech_captcha';
+    }
+
+    private function issuedToken(FormInterface $form): string
+    {
+        $token = $form->get('token')->getConfig()->getData();
+
+        return is_string($token) ? $token : '';
     }
 }
