@@ -1,5 +1,11 @@
 # Release notes for captcha
 
+## v1.0.1 - 2026-12-23
+
+Fixes: a form shown again after a failed submission carries a fresh captcha and an empty answer, with or without JavaScript.
+
+Changes: a captcha expires after 2 hours instead of 10 minutes, so a long form can be filled in without losing it.
+
 ## v1.0.0 - 2026-03-27
 
 v1.0.0 - 2026-03-28
